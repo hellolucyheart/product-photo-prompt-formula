@@ -56,6 +56,15 @@ def main() -> None:
     assert len(ENTRY.split()) < 120, len(ENTRY.split())
     assert ENTRY.strip() == ENTRY and ENTRY.strip()
     assert "  " not in ENTRY
+    # Structure guards: both halves present, and every photographic
+    # decision the brief names still appears as a bracketed slot in
+    # the formula half, so an edit cannot quietly drop one.
+    formula, _, example = ENTRY.partition(" EXAMPLE: ")
+    assert formula.startswith("FORMULA: ") and example
+    for slot in ("[product", "[surface]", "[background]",
+                 "[lighting:", "[angle:", "[lens:", "[style:"):
+        assert slot in formula, slot
+    assert "[" not in example and "]" not in example
     os.makedirs("/output", exist_ok=True)
     with open("/output/entry.txt", "w", encoding="utf-8") as fh:
         fh.write(ENTRY)
